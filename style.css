@@ -290,28 +290,6 @@ footer {
   font-family: var(--mono);
 }
 
-.footer-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.footer-bar .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--fg);
-  display: inline-block;
-}
-
-.footer-bar .bar-label {
-  margin-left: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
 .footer-inner {
   text-align: center;
   padding: 1.5rem 1rem 2rem;
