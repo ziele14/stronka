@@ -101,6 +101,38 @@
     100% { transform: scale(1) rotate(0deg) translateY(0); }
     }
 
+    .gallery-item video {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  display: block;
+}
+
+.gallery-item video:hover {
+  transform: scale(1.05);
+}
+
+.lightbox video {
+  display: none;
+  max-width: 90%;
+  max-height: 80vh;
+  border: 1px solid #444;
+  margin: 0 auto;
+}
+
+.lightbox-content {
+  text-align: center;
+  max-width: 100%;
+}
+
+@media (max-width: 500px) {
+  .arrow { font-size: 2rem; padding: 6px; }
+  .arrow.left { left: 4px; }
+  .arrow.right { right: 4px; }
+}
+
 
   </style>
 </head>
@@ -145,6 +177,15 @@
         
       </div>
 
+      <div class="gallery-item is-video">
+  <video src="videos/poprawione.mp4#t=0.1"
+         data-caption="Materiał promocyjny"
+         preload="metadata"
+         muted
+         playsinline></video>
+  <div class="caption">Materiał promocyjny</div>
+</div>
+
     </div>
 
       </section>
@@ -177,10 +218,11 @@
 
   <div class="arrow left" id="prev">⟵</div>
 
-  <div class="lightbox-content">
-    <img id="lightbox-img" src="">
-    <div id="lightbox-caption" class="lightbox-caption"></div>
-  </div>
+<div class="lightbox-content">
+  <img id="lightbox-img" src="">
+  <video id="lightbox-video" controls playsinline></video>
+  <div id="lightbox-caption" class="lightbox-caption"></div>
+</div>
 
   <div class="arrow right" id="next">⟶</div>
 
@@ -188,62 +230,83 @@
 
 
   <script>
-    
+  const items = document.querySelectorAll(".gallery-item img, .gallery-item video");
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxVideo = document.getElementById("lightbox-video");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
 
-    const items = document.querySelectorAll(".gallery-item img");
-const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightbox-img");
-const lightboxCaption = document.getElementById("lightbox-caption");
-const prev = document.getElementById("prev");
-const next = document.getElementById("next");
+  let currentIndex = 0;
 
-let currentIndex = 0;
+  function stopVideo() {
+    lightboxVideo.pause();
+    lightboxVideo.removeAttribute("src");
+    lightboxVideo.load();
+  }
 
-function showImage(index) {
-  const img = items[index];
-  lightboxImg.src = img.src;
-  lightboxCaption.textContent = img.dataset.caption || "";
+  function showImage(index) {
+    const el = items[index];
+    const isVideo = el.tagName === "VIDEO";
+    const active = isVideo ? lightboxVideo : lightboxImg;
 
-  // goofy animacja
-  lightboxImg.classList.remove("goofy");
-  void lightboxImg.offsetWidth; // reset animacji
-  lightboxImg.classList.add("goofy");
-}
+    stopVideo();
+    lightboxCaption.textContent = el.dataset.caption || "";
 
-items.forEach((img, index) => {
-  img.addEventListener("click", () => {
-    currentIndex = index;
-    lightbox.style.display = "flex";
-    showImage(currentIndex);
-  });
-});
+    if (isVideo) {
+      lightboxImg.style.display = "none";
+      lightboxVideo.style.display = "block";
+      lightboxVideo.src = el.getAttribute("src").split("#")[0];
+      lightboxVideo.muted = false;
+      lightboxVideo.play().catch(() => {}); // started by a click, so sound is allowed
+    } else {
+      lightboxVideo.style.display = "none";
+      lightboxImg.style.display = "block";
+      lightboxImg.src = el.src;
+    }
 
-prev.addEventListener("click", (event) => {
-  event.stopPropagation();
-  currentIndex = (currentIndex - 1 + items.length) % items.length;
-  showImage(currentIndex);
-});
+    // goofy animacja
+    active.classList.remove("goofy");
+    void active.offsetWidth;
+    active.classList.add("goofy");
+  }
 
-next.addEventListener("click", (event) => {
-  event.stopPropagation();
-  currentIndex = (currentIndex + 1) % items.length;
-  showImage(currentIndex);
-});
-
-// Zamknięcie lightboxa kliknięciem w tło
-lightbox.addEventListener("click", (event) => {
-  if (event.target === lightbox) {
+  function closeLightbox() {
+    stopVideo();
     lightbox.style.display = "none";
   }
-});
 
-
-    // Zamknięcie lightboxa kliknięciem
-    lightbox.addEventListener("click", () => {
-      lightbox.style.display = "none";
+  items.forEach((el, index) => {
+    el.addEventListener("click", () => {
+      currentIndex = index;
+      lightbox.style.display = "flex";
+      showImage(currentIndex);
     });
-    
-  </script>
+  });
+
+  prev.addEventListener("click", (event) => {
+    event.stopPropagation();
+    currentIndex = (currentIndex - 1 + items.length) % items.length;
+    showImage(currentIndex);
+  });
+
+  next.addEventListener("click", (event) => {
+    event.stopPropagation();
+    currentIndex = (currentIndex + 1) % items.length;
+    showImage(currentIndex);
+  });
+
+  // Close by clicking the dark background only
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+
+  // Close with Escape
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && lightbox.style.display === "flex") closeLightbox();
+  });
+</script>
 
   <footer>
     <div class="footer-inner">
